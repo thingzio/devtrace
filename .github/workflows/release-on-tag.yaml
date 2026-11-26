@@ -47,9 +47,9 @@ jobs:
   # job that runs none of this repository's configuration, which is what makes
   # the provenance Build Level 3 rather than Level 2.
   #
-  # publish: false because the draft flip is gated on a successful deploy, in
-  # the publish job below. Everything is signed, verified and attested by the
-  # time this returns; only visibility is deferred.
+  # publish: false because the draft flip is gated on the image build, in the
+  # publish job below. Everything is signed, verified and attested by the time
+  # this returns; only visibility is deferred.
   release:
     needs: test
     uses: thingzio/actions/.github/workflows/release-go.yaml@7276775800dbfef1d9671e60c337f3b4b479a4e8  # v1.8.0
@@ -60,18 +60,8 @@ jobs:
     with:
       publish: false
 
-  deploy:
-    needs:
-      - build
-      - release
-    uses: ./.github/workflows/deploy-cloud-run.yaml
-    with:
-      # Immutable digest reference, not a tag. Cloud Run pulls it through the
-      # Artifact Registry remote repository that fronts ghcr.io.
-      image_ref: ${{ needs.build.outputs.image_ref }}
-    permissions:
-      contents: read
-      id-token: write
+  # A tag no longer deploys. The hosted service was decommissioned 2026-11-01;
+  # deploy-saas.yaml stays for a manual rollout should it come back.
 
   publish:
     runs-on: ubuntu-latest
@@ -79,7 +69,6 @@ jobs:
     needs:
       - build
       - release
-      - deploy
     permissions:
       contents: write
     steps:
